@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241c3c">
+<title>Último regalo de medianoche</title>
+<style>
+:root{color-scheme:dark;--ink:#fff7f0;--gold:#ffdb9c;--rose:#ffd2d7}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:#231d3c;overflow-x:hidden}
+/* A miniature day: each atmosphere and celestial body follows the same forty-second clock. */
+:root{--cycle:40s}
+.sky{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(175deg,#10162d 0%,#24254d 44%,#665272 100%);isolation:isolate}
+.atmosphere{position:absolute;inset:0;opacity:0;pointer-events:none}
+.dawn{background:radial-gradient(ellipse at 10% 86%,#fff3bd 0%,#ffc698 17%,#ed92aa99 40%,transparent 70%),linear-gradient(180deg,#37345f 0%,#ad90c3 42%,#ffc2ac 78%,#ffe7b5 100%);animation:dawn var(--cycle) linear infinite}
+.day{background:radial-gradient(ellipse at 50% 8%,#f9fcff80 0%,transparent 55%),linear-gradient(180deg,#6cadd8 0%,#a3d3e9 49%,#e4e5ef 80%,#ffead0 100%);animation:day var(--cycle) linear infinite}
+.dusk{background:radial-gradient(ellipse at 91% 80%,#fff0b5 0%,#ffc28e 14%,#ef889b 30%,transparent 68%),linear-gradient(180deg,#30325d 0%,#7c6299 34%,#d58aab 65%,#f8c39c 100%);animation:dusk var(--cycle) linear infinite}
+@keyframes dawn{0%,100%{opacity:.32}9%,16%{opacity:1}30%,90%{opacity:0}}
+@keyframes day{0%,12%,84%,100%{opacity:0}30%,52%{opacity:1}72%{opacity:0}}
+@keyframes dusk{0%,48%,100%{opacity:0}66%,74%{opacity:1}89%{opacity:.12}95%{opacity:0}}
+#stars{position:absolute;inset:0;animation:starlight var(--cycle) linear infinite;z-index:2}
+@keyframes starlight{0%,100%{opacity:.8}18%,70%{opacity:0}90%{opacity:1}}
+.star{position:absolute;width:var(--s);height:var(--s);background:#fff5e3;border-radius:50%;opacity:var(--a);box-shadow:0 0 7px #ffeac6;animation:twinkle var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes twinkle{from{opacity:.15}to{opacity:var(--a)}}
+.sun,.moon{position:absolute;width:clamp(50px,7vw,96px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);will-change:top,left,opacity;pointer-events:none}
+.sun{z-index:1;background:radial-gradient(circle at 44% 40%,#fffdf1 0%,#fff4bd 60%,#ffc982 100%);box-shadow:0 0 36px 17px #ffeb9a86,0 0 110px 42px #ffc8a64d;animation:sunpath var(--cycle) linear infinite}
+@keyframes sunpath{
+  0%{left:3%;top:88%;opacity:0}6%{left:8%;top:75%;opacity:1}15%{left:21%;top:42%;opacity:1}30%{left:36%;top:13%;opacity:1}42%{left:52%;top:7%;opacity:1}56%{left:70%;top:19%;opacity:1}68%{left:85%;top:55%;opacity:1}76%{left:95%;top:82%;opacity:1}85%,100%{left:105%;top:100%;opacity:0}
+}
+.moon{z-index:3;box-shadow:inset 17px -10px 0 #ffedca;filter:drop-shadow(0 0 16px #ffedca99);animation:moonpath var(--cycle) linear infinite}
+@keyframes moonpath{
+  0%{left:24%;top:30%;opacity:.9}9%{left:7%;top:74%;opacity:0}10%,77%{left:95%;top:86%;opacity:0}84%{left:88%;top:58%;opacity:.7}94%{left:55%;top:12%;opacity:1}100%{left:24%;top:30%;opacity:.9}
+}
+.clouds{position:absolute;inset:0;z-index:4;opacity:.65;animation:cloudlit var(--cycle) linear infinite;pointer-events:none}
+.cloud{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:50%;background:radial-gradient(ellipse at 50% 90%,#e8a4b685 0,transparent 66%),radial-gradient(ellipse at 35% 53%,#fff1eeb0 0,transparent 68%),radial-gradient(ellipse at 80% 47%,#fff6e9a0 0,transparent 58%);filter:blur(12px);animation:cloudmove var(--speed) ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes cloudmove{from{transform:translateX(-17vw) scale(.95)}to{transform:translateX(22vw) scale(1.07)}}
+@keyframes cloudlit{0%,100%{opacity:.22}14%,69%{opacity:.82}38%{opacity:.65}91%{opacity:.25}}
+.hills{position:absolute;z-index:5;left:-10%;bottom:-8%;width:120%;height:24%;border-radius:50% 70% 0 0;background:#201c35;transform:rotate(-4deg);opacity:.93;animation:hillshade var(--cycle) linear infinite}
+.hills.second{bottom:-11%;background:#58465c;transform:rotate(5deg);height:22%;opacity:.9;animation:backshade var(--cycle) linear infinite}
+@keyframes hillshade{0%,100%{background:#201c35}28%,52%{background:#3f5666}75%{background:#49314e}95%{background:#201c35}}
+@keyframes backshade{0%,100%{background:#41344f}28%,52%{background:#859495}75%{background:#8d5b72}95%{background:#41344f}}
+.sky.paused,.sky.paused *{animation-play-state:paused!important}
+.motion{position:fixed;z-index:5;bottom:15px;right:15px;min-height:42px;padding:10px 15px;border:1px solid #fff1db5c;background:#211c36c9;color:#fff7ef;font:500 .84rem system-ui,sans-serif;box-shadow:none;backdrop-filter:blur(10px)}
+.motion:hover{background:#322b49;box-shadow:none}
+
+main{min-height:100svh;display:grid;place-items:center;padding:32px 16px 40px}
+.card{position:relative;width:min(100%,590px);padding:42px 30px 34px;text-align:center;border:1px solid #ffead446;border-radius:26px;background:linear-gradient(155deg,#211c36db,#402d45e6);box-shadow:0 25px 80px #110c24a0,inset 0 0 52px #f4b9c40a;backdrop-filter:blur(14px);animation:arrive 1s ease both}
+@keyframes arrive{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.ornament{display:flex;align-items:center;justify-content:center;gap:13px;color:#eac5a1;font-size:15px;margin-bottom:18px}
+.ornament:before,.ornament:after{content:"";display:block;height:1px;width:50px;background:linear-gradient(90deg,transparent,#eac5a1)}
+.ornament:after{transform:rotate(180deg)}
+h1{font-weight:400;line-height:1.12;font-size:clamp(2.05rem,6.1vw,3.35rem);letter-spacing:-.045em;margin:0 auto 25px;max-width:500px;text-wrap:balance}
+.poem{display:flex;flex-direction:column;gap:9px;margin:0 auto;text-align:center;font-size:clamp(1.02rem,3.9vw,1.33rem);line-height:1.62}
+.verse{margin:0;text-wrap:balance}
+.initial{border-radius:5px;transition:color .55s,background .55s,text-shadow .55s,box-shadow .55s;transition-delay:0s}
+.revealed .initial{color:#35213a;background:var(--gold);box-shadow:0 0 17px #ffcf8d91;text-shadow:none;transition-delay:calc(var(--i)*90ms)}
+.signature{font-size:1.02rem;font-style:italic;color:#edc4ce;margin:26px 0 23px}
+button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 26px;border:1px solid #eac5a1;border-radius:100px;background:#ffdb9c;color:#342337;font:600 .98rem system-ui,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 5px 20px #ffcb7c27}
+button:hover{background:#ffe6bc;box-shadow:0 5px 24px #ffcb7c50;transform:translateY(-2px)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #fff5dc;outline-offset:5px}
+.reveal{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .65s,opacity .45s;pointer-events:none}
+.reveal>div{overflow:hidden}
+.revealed .reveal{grid-template-rows:1fr;opacity:1;transition-delay:.6s}
+.name{font:400 clamp(1.35rem,5.8vw,2rem) Georgia,serif;color:var(--gold);letter-spacing:.2em;display:block;margin-top:23px;padding-bottom:4px;text-indent:.2em}
+@media(max-width:500px){.motion{position:relative;display:flex;margin:0 auto 18px;bottom:auto;right:auto}main{min-height:calc(100svh - 60px);padding-top:max(102px,16svh);align-items:start}}
+@media(max-width:420px){main{padding: max(102px,16svh) 12px 22px}.card{padding:32px 17px 30px;border-radius:22px}.poem{gap:7px}.moon,.sun{width:50px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-play-state:paused!important;transition:none!important}.dawn{opacity:.75}.sun{left:12%;top:65%;opacity:1}.moon{opacity:0}.motion{display:none}.card{opacity:1;transform:none;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true">
+<div class="atmosphere dawn"></div><div class="atmosphere day"></div><div class="atmosphere dusk"></div>
+<div class="sun"></div><div id="stars"></div><div class="moon"></div>
+<div class="clouds"><div class="cloud" style="--x:-4%;--y:12%;--w:43%;--h:7%;--speed:29s;--delay:-8s"></div><div class="cloud" style="--x:58%;--y:22%;--w:49%;--h:6%;--speed:34s;--delay:-22s"></div><div class="cloud" style="--x:5%;--y:55%;--w:48%;--h:7%;--speed:38s;--delay:-10s"></div><div class="cloud" style="--x:50%;--y:67%;--w:60%;--h:6%;--speed:40s;--delay:-30s"></div></div>
+<div class="hills second"></div><div class="hills"></div>
+</div>
+<main>
+<article class="card" id="card">
+<div class="ornament" aria-hidden="true">✦</div>
+<h1>Último regalo de medianoche</h1>
+<div class="poem" id="poema">
+<p class="verse"><span class="initial" style="--i:0">M</span>e doy cuenta de lo bello</p>
+<p class="verse"><span class="initial" style="--i:1">A</span>l abrir los ojos y contemplarme</p>
+<p class="verse"><span class="initial" style="--i:2">R</span>iendo cuando el amanecer veo</p>
+<p class="verse"><span class="initial" style="--i:3">I</span>mpaciente por ver el atardecer</p>
+<p class="verse"><span class="initial" style="--i:4">E</span>sperando tantos tonos pastel</p>
+<p class="verse"><span class="initial" style="--i:5">L</span>a belleza del cielo es infinita</p>
+<p class="verse"><span class="initial" style="--i:6">A</span>sí, como el nombre que mencioné</p>
+</div>
+<p class="signature">—Sin que te dieras cuenta—</p>
+<button type="button" id="hint" aria-pressed="false" aria-controls="poema secret"><span aria-hidden="true">✧</span><span id="button-label">Pista</span></button>
+<div class="reveal" id="secret" aria-hidden="true"><div><span class="name">MARIELA</span></div></div>
+<span id="announcement" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+</article>
+</main>
+<button type="button" class="motion" id="motion" aria-pressed="false"><span aria-hidden="true" id="motion-icon">Ⅱ</span><span id="motion-label">Pausar cielo</span></button>
+<script>
+const stars=document.querySelector('#stars');
+for(let i=0;i<72;i++){const s=document.createElement('span');s.className='star';s.style.left=((i*73.37+13)%100)+'%';s.style.top=((i*37.91+5)%81)+'%';s.style.setProperty('--s',(1+(i%4)*.55)+'px');s.style.setProperty('--a',(.35+(i%5)*.12));s.style.setProperty('--t',(2.2+i%5*.65)+'s');s.style.setProperty('--d',-(i%7)*.32+'s');stars.append(s);}
+const sky=document.querySelector('#sky'),motion=document.querySelector('#motion'),motionIcon=document.querySelector('#motion-icon'),motionLabel=document.querySelector('#motion-label');
+motion.addEventListener('click',()=>{
+ const paused=sky.classList.toggle('paused');
+ motion.setAttribute('aria-pressed',String(paused));
+ motionIcon.textContent=paused?'▷':'Ⅱ';
+ motionLabel.textContent=paused?'Reanudar cielo':'Pausar cielo';
+});
+const card=document.querySelector('#card'),button=document.querySelector('#hint'),label=document.querySelector('#button-label'),secret=document.querySelector('#secret'),announcement=document.querySelector('#announcement');
+button.addEventListener('click',()=>{
+ const active=card.classList.toggle('revealed');
+ button.setAttribute('aria-pressed',String(active));secret.setAttribute('aria-hidden',String(!active));
+ label.textContent=active?'Ocultar pista':'Pista';
+ announcement.textContent=active?'El nombre oculto es Mariela.':'Pista oculta.';
+});
+</script>
+</body>
+</html>
